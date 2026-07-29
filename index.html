@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>OfflineStore | E-commerce Simulator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          sans-serif;
+      }
+
+      /* CSS Variables for Light/Dark Themes */
+      :root {
+        --bg-primary: #f8fafc;
+        --bg-surface: #ffffff;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --border: #e2e8f0;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --danger: #ef4444;
+        --danger-hover: #dc2626;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        --radius: 0.75rem;
+      }
+
+      body.dark {
+        --bg-primary: #0f172a;
+        --bg-surface: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --border: #334155;
+        --primary: #60a5fa;
+        --primary-hover: #3b82f6;
+      }
+
+      body {
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        transition:
+          background 0.3s,
+          color 0.2s;
+      }
+
+      /* Layout */
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      /* Header */
+      .header {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        backdrop-filter: blur(10px);
+      }
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .search-cart {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      #searchInput {
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        border: 1px solid var(--border);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        width: 220px;
+      }
+
+      .cart-icon {
+        position: relative;
+        cursor: pointer;
+        background: var(--primary);
+        padding: 0.5rem 1.2rem;
+        border-radius: 2rem;
+        color: white;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .cart-count {
+        background: white;
+        color: var(--primary);
+        border-radius: 2rem;
+        padding: 0 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      /* Hero */
+      .hero {
+        background: linear-gradient(
+          135deg,
+          var(--primary) 20,
+          var(--bg-surface)
+        );
+        border-radius: var(--radius);
+        padding: 2.5rem;
+        margin: 1.5rem 0;
+        text-align: center;
+        border: 1px solid var(--border);
+      }
+
+      .hero h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      .hero p {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+      }
+
+      /* Filters */
+      .filters-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 1.5rem 0;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .category-filters {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .filter-chip {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        padding: 0.4rem 1rem;
+        border-radius: 2rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .filter-chip.active,
+      .filter-chip:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+      select,
+      button {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        padding: 0.4rem 1rem;
+        border-radius: 2rem;
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+
+      /* Product Grid */
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+      .product-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+      }
+      .product-img {
+        height: 200px;
+        background: linear-gradient(145deg, var(--border), var(--bg-primary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+      }
+      .product-info {
+        padding: 1rem;
+      }
+      .product-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+      .price-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+        margin: 0.5rem 0;
+      }
+      .current-price {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary);
+      }
+      .old-price {
+        text-decoration: line-through;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+      }
+      .stock-badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 1rem;
+        display: inline-block;
+      }
+      .in-stock {
+        background: var(--success) 20;
+        color: var(--success);
+      }
+      .low-stock {
+        background: var(--warning) 20;
+        color: var(--warning);
+      }
+      .out-stock {
+        background: var(--danger) 20;
+        color: var(--danger);
+      }
+      .card-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+      }
+      .btn-primary,
+      .btn-outline {
+        flex: 1;
+        padding: 0.5rem;
+        border-radius: 2rem;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border);
+      }
+
+      /* Modal */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        visibility: hidden;
+        opacity: 0;
+        transition: 0.2s;
+      }
+      .modal.active {
+        visibility: visible;
+        opacity: 1;
+      }
+      .modal-content {
+        background: var(--bg-surface);
+        border-radius: var(--radius);
+        max-width: 500px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 1.5rem;
+        position: relative;
+      }
+      /* Cart Sidebar */
+      .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 100%;
+        max-width: 400px;
+        height: 100%;
+        background: var(--bg-surface);
+        box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+        z-index: 1001;
+        padding: 1.5rem;
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+      }
+      .cart-sidebar.open {
+        right: 0;
+      }
+      .cart-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.5rem;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        z-index: 2000;
+        opacity: 0;
+        transition: 0.2s;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+      @media (max-width: 640px) {
+        .container {
+          padding: 0 1rem;
+        }
+        .products-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .order-history-item {
+        background: var(--bg-primary);
+        padding: 0.8rem;
+        margin-bottom: 0.5rem;
+        border-radius: 0.5rem;
+      }
+      button.close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        float: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="logo">🛍️ OfflineMarket</div>
+          <div class="search-cart">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search products..."
+            />
+            <button id="themeToggleBtn" aria-label="Dark mode">🌙 Dark</button>
+            <div class="cart-icon" id="cartIconBtn">
+              🛒 Cart <span id="cartCountDisplay" class="cart-count">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="hero">
+        <h2>✨ Big Offline Sale ✨</h2>
+        <p>Up to 40% off + Free Shipping on orders above ₹999</p>
+        <button class="btn-primary" id="shopNowBtn">Shop Now</button>
+      </div>
+
+      <div class="filters-bar">
+        <div class="category-filters" id="categoryFilters"></div>
+        <select id="sortSelect">
+          <option value="default">Sort by: Default</option>
+          <option value="priceAsc">Price: Low to High</option>
+          <option value="priceDesc">Price: High to Low</option>
+          <option value="rating">Rating: High to Low</option>
+        </select>
+      </div>
+
+      <div id="productsGrid" class="products-grid"></div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="cart-sidebar">
+      <div style="display: flex; justify-content: space-between">
+        <h3>Shopping Cart</h3>
+        <button
+          id="closeCartBtn"
+          style="background: none; border: none; font-size: 1.5rem"
+        >
+          ✕
+        </button>
+      </div>
+      <div
+        id="cartItemsList"
+        style="flex: 1; overflow-y: auto; margin: 1rem 0"
+      ></div>
+      <div id="cartTotals">
+        <div>Subtotal: ₹<span id="cartSubtotal">0</span></div>
+        <div>Shipping: ₹<span id="cartShipping">0</span></div>
+        <div>Tax (5%): ₹<span id="cartTax">0</span></div>
+        <div>
+          <strong>Total: ₹<span id="cartGrandTotal">0</span></strong>
+        </div>
+        <input
+          type="text"
+          id="couponInput"
+          placeholder="Coupon: SAVE10 / FREESHIP"
+          style="width: 100%; margin: 0.5rem 0"
+        />
+        <button id="applyCouponBtn" class="btn-primary">Apply Coupon</button>
+        <button
+          id="clearCartBtn"
+          style="background: var(--danger); color: white; margin-top: 0.5rem"
+        >
+          Clear Cart
+        </button>
+        <button
+          id="checkoutSidebarBtn"
+          class="btn-primary"
+          style="background: var(--success); margin-top: 1rem"
+        >
+          Proceed to Checkout
+        </button>
+      </div>
+    </div>
+    <div
+      id="overlay"
+      style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: none;
+      "
+    ></div>
+
+    <!-- Product Detail Modal -->
+    <div id="detailModal" class="modal">
+      <div class="modal-content" id="detailContent"></div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+      <div class="modal-content">
+        <h2>Checkout</h2>
+        <form id="checkoutForm">
+          <input
+            type="text"
+            id="fullName"
+            placeholder="Full Name*"
+            required
+          /><br /><br />
+          <input
+            type="email"
+            id="email"
+            placeholder="Email*"
+            required
+          /><br /><br />
+          <input
+            type="tel"
+            id="phone"
+            placeholder="Phone*"
+            required
+          /><br /><br />
+          <input
+            type="text"
+            id="address"
+            placeholder="Address*"
+            required
+          /><br /><br />
+          <input
+            type="text"
+            id="city"
+            placeholder="City*"
+            required
+          /><br /><br />
+          <input
+            type="text"
+            id="pincode"
+            placeholder="Pincode*"
+            required
+          /><br /><br />
+          <select id="paymentMethod">
+            <option>Cash on Delivery</option>
+            <option>UPI</option>
+            <option>Debit/Credit Card</option></select
+          ><br /><br />
+          <div id="cardFields" style="display: none">
+            <input
+              type="text"
+              placeholder="Card Number (simulated)"
+            /><br /><br />
+            <input type="text" placeholder="Expiry (MM/YY)" />
+          </div>
+          <textarea placeholder="Order notes (optional)"></textarea><br /><br />
+          <button type="submit" class="btn-primary">
+            Place Order (Simulated)
+          </button>
+          <button type="button" id="closeCheckoutBtn">Cancel</button>
+        </form>
+        <div id="checkoutError" style="color: red"></div>
+      </div>
+    </div>
+
+    <!-- Order Success Modal -->
+    <div id="successModal" class="modal">
+      <div class="modal-content">
+        <h2>✅ Order Confirmed!</h2>
+        <div id="successDetails"></div>
+        <button id="closeSuccessBtn" class="btn-primary">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+
+    <!-- Order History Modal -->
+    <div id="historyModal" class="modal">
+      <div class="modal-content">
+        <h2>📜 Order History</h2>
+        <div id="historyList"></div>
+        <button id="closeHistoryBtn">Close</button>
+      </div>
+    </div>
+    <div id="toastMessage" class="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
